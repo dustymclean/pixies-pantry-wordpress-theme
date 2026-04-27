@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout | Pixie’s Pantry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://js.stripe.com/v3/"></script>
+  <script src="config.js"></script>
+  <style>
+    #stripe-button { width: 100%; padding: 12px; font-size: 16px; }
+    .product-list { margin: 20px 0; }
+    .product-item { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Pixie’s Pantry<small>Clinical Hardware Registry</small></a>
+      <nav class="links">
+        <a href="clinical-index.html">Clinical Index</a>
+        <a href="shop.html">Shop</a>
+        <a href="bundles.html">Bundles</a>
+        <a href="audit.html">The Audit</a>
+        <a href="build-a-bong.html">Build-A-Bong</a>
+        <a href="support.html">Support</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Checkout</div>
+        <h1 class="h1">Complete Your Purchase</h1>
+        <p class="lead">Review your order and pay securely with Stripe.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="product-list">
+          <h2>Order Summary</h2>
+          <div id="cart-items">
+            <!-- Cart items will be loaded here -->
+          </div>
+          <div class="product-item">
+            <strong>Total:</strong>
+            <strong id="cart-total">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Pay with Stripe</h3>
+          <button id="stripe-button" class="btn blue">Pay Securely with Stripe</button>
+          <p><small>Powered by Stripe. All major cards accepted.</small></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap notice">
+        <h2>Final operating principle.</h2>
+        <p>Pixie's Pantry does not sell clutter. Every component on this site has been audited for material safety, cleanability, and system compatibility. If it's in the registry, it works.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <h4>Pixie’s Pantry</h4>
+        <p>Transparency isn’t a feature. It’s the foundation.</p>
+        <p>Hardware, accessories, apparel, and educational materials for lawful adult contexts only.</p>
+      </div>
+      <div>
+        <h4>Registry</h4>
+        <a href="clinical-index.html">Clinical Index</a>
+        <a href="shop.html">Shop</a>
+        <a href="bundles.html">Bundles</a>
+        <a href="compatibility.html">Compatibility</a>
+      </div>
+      <div>
+        <h4>Standards</h4>
+        <a href="audit.html">The Audit</a>
+        <a href="dme-standards.html">DME Standards</a>
+        <a href="cleaning.html">Cleaning</a>
+        <a href="compliance.html">Compliance</a>
+      </div>
+      <div>
+        <h4>Business</h4>
+        <a href="partners.html">Partners</a>
+        <a href="brands.html">Brands</a>
+        <a href="authorized-dealer.html">Verification Layer</a>
+        <a href="affiliate-disclosure.html">Affiliate Disclosure</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="support.html">Support</a>
+        <a href="faq.html">FAQ</a>
+        <a href="warranty.html">Warranty</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Load cart items from localStorage
+    document.addEventListener("DOMContentLoaded", () => {
+      const cartItems = JSON.parse(localStorage.getItem("pixies_cart_v1") || "[]");
+      const cartContainer = document.getElementById("cart-items");
+      let total = 0;
+
+      if (cartItems.length === 0) {
+        cartContainer.innerHTML = "<p>Your cart is empty.</p>";
+        return;
+      }
+
+      cartItems.forEach(item => {
+        const itemElement = document.createElement("div");
+        itemElement.className = "product-item";
+        itemElement.innerHTML = `
+          <span>${item.title} × ${item.quantity || 1}</span>
+          <span>$${(parseFloat(item.price) * (item.quantity || 1)).toFixed(2)}</span>
+        `;
+        cartContainer.appendChild(itemElement);
+        total += parseFloat(item.price) * (item.quantity || 1);
+      });
+
+      document.getElementById("cart-total").textContent = `$${total.toFixed(2)}`;
+    });
+
+    // Stripe Checkout
+    const stripe = Stripe(window.STRIPE_PUBLIC_KEY);
+    const stripeButton = document.getElementById("stripe-button");
+
+    stripeButton.addEventListener("click", async () => {
+      const cartItems = JSON.parse(localStorage.getItem("pixies_cart_v1") || "[]");
+
+      if (cartItems.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      // Create line items for Stripe
+      const lineItems = cartItems.map(item => ({
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: item.title,
+            description: item.description || "",
+          },
+          unit_amount: Math.round(parseFloat(item.price) * 100),
+        },
+        quantity: item.quantity || 1,
+      }));
+
+      // Redirect to Stripe Checkout (hosted page)
+      const session = await stripe.redirectToCheckout({
+        lineItems: lineItems,
+        mode: "payment",
+        successUrl: `${window.location.origin}/success?session_id={CHECKOUT_SESSION_ID}`,
+        cancelUrl: "https://shop.pixiespantryshop.com/cart",
+      });
+
+      if (session.error) {
+        alert(session.error.message);
+      }
+    });
+  </script>
+</body>
+</html>

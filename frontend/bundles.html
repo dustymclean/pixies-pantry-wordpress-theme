@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Bundles | Pixie’s Pantry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Pixie’s Pantry<small>Clinical Hardware Registry</small></a>
+      <nav class="links">
+        <a href="clinical-index.html">Clinical Index</a>
+        <a href="shop.html">Shop</a>
+        <a href="bundles.html">Bundles</a>
+        <a href="audit.html">The Audit</a>
+        <a href="build-a-bong.html">Build-A-Bong</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <a class="btn secondary" href="checkout.html">Checkout</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Bundles</div>
+        <h1 class="h1">Curated systems.</h1>
+        <p class="lead">Save on compatibility-checked bundles.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="grid product-grid" id="bundles-grid">
+          <!-- Bundles loaded from bundles.json -->
+          <script>
+            fetch('bundles.json')
+              .then(response => response.json())
+              .then(bundles => {
+                const grid = document.getElementById('bundles-grid');
+                bundles.forEach(bundle => {
+                  const card = document.createElement('div');
+                  card.className = 'card';
+                  card.innerHTML = `
+                    <span class="tag light">Bundle</span>
+                    <img src="${bundle.image}" alt="${bundle.name}" onerror="this.src='https://via.placeholder.com/300x300?text=Bundle'">
+                    <h3>${bundle.name}</h3>
+                    <p>${bundle.description}</p>
+                    <div class="price">$${bundle.price.toFixed(2)}</div>
+                    <button class="btn" data-add='{"sku":"${bundle.sku}","name":"${bundle.name}","price":${bundle.price * 100}, "image":"${bundle.image}"}'>Add to Cart</button>
+                  `;
+                  grid.appendChild(card);
+                });
+              });
+          </script>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <!-- Footer content -->
+  </footer>
+</body>
+</html>

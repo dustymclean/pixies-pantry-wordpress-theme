@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shop Clinical Hardware | Pixie’s Pantry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="index.html">Pixie’s Pantry<small>Clinical Hardware Registry</small></a>
+      <nav class="links">
+        <a href="clinical-index.html">Clinical Index</a>
+        <a href="shop.html">Shop</a>
+        <a href="bundles.html">Bundles</a>
+        <a href="audit.html">The Audit</a>
+        <a href="build-a-bong.html">Build-A-Bong</a>
+        <a href="support.html">Support</a>
+      </nav>
+      <a class="btn secondary" href="checkout.html">Checkout</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Shop</div>
+        <h1 class="h1">Clinical hardware systems.</h1>
+        <p class="lead">Browse compatibility-checked systems and products by cluster, role, and use case.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="grid product-grid" id="product-grid">
+          <!-- Test Product (Hardcoded) -->
+          <div class="card">
+            <span class="tag light">Test</span>
+            <img src="https://via.placeholder.com/300x300?text=Test+Product" alt="Test Product">
+            <h3>Test Product</h3>
+            <div class="price">$19.99</div>
+            <button class="btn" data-add='{"sku":"TEST-001","name":"Test Product","price":1999}'>Add to Cart</button>
+          </div>
+          <!-- Products will be loaded here dynamically -->
+          <script>
+            console.log('🔍 Starting product load...');
+            fetch('products.json')
+              .then(response => {
+                console.log('📦 Fetched products.json, status:', response.status);
+                if (!response.ok) {
+                  throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+              })
+              .then(products => {
+                console.log('📋 Loaded products:', products.length);
+                const grid = document.getElementById('product-grid');
+                if (!grid) {
+                  console.error('❌ Product grid element not found!');
+                  return;
+                }
+                
+                if (products.length === 0) {
+                  grid.innerHTML = '<p>No products found. Check the CSV or filtering logic.</p>';
+                  return;
+                }
+                
+                products.forEach(product => {
+                  const card = document.createElement('div');
+                  card.className = 'card';
+                  card.innerHTML = `
+                    <span class="tag light">${product.collection || 'Uncategorized'}</span>
+                    ${product.tags ? product.tags.map(tag => `<span class="tag mini">${tag}</span>`).join('') : ''}
+                    <img src="${product.image}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/300x300?text=No+Image'">
+                    <h3>${product.name}</h3>
+                    ${product.description ? `<p>${product.description}</p>` : ''}
+                    <div class="spec-list">
+                      <div class="spec"><span>Compatibility</span><strong>${product.compatibility || 'Universal'}</strong></div>
+                      <div class="spec"><span>Material</span><strong>${product.material || 'Not Specified'}</strong></div>
+                      <div class="spec"><span>Stock</span><strong>${product.stock || 'In Stock'}</strong></div>
+                    </div>
+                    <div class="price">$${product.price.toFixed(2)}</div>
+                    <button class="btn" data-add='{"sku":"${product.sku}","name":"${product.name}","price":${product.price * 100}, "image":"${product.image}"}'>Add to Cart</button>
+                  `;
+                  grid.appendChild(card);
+                });
+                
+                // Re-attach event listeners for Add to Cart buttons
+                document.querySelectorAll('[data-add]').forEach(btn => {
+                  btn.addEventListener('click', () => addToCart(JSON.parse(btn.dataset.add)));
+                });
+              })
+              .catch(err => {
+                console.error('❌ Error loading products:', err);
+                document.getElementById('product-grid').innerHTML = `
+                  <p>Failed to load products: ${err.message}</p>
+                  <p>Check the browser console (F12) for details.</p>
+                  <p>Are you running this from a local server? (e.g., <code>python3 -m http.server 8000</code>)</p>
+                `;
+              });
+          </script>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <h4>Pixie’s Pantry</h4>
+        <p>Transparency isn’t a feature. It’s the foundation.</p>
+        <p>Hardware, accessories, apparel, and educational materials for lawful adult contexts only.</p>
+      </div>
+      <div>
+        <h4>Registry</h4>
+        <a href="clinical-index.html">Clinical Index</a>
+        <a href="shop.html">Shop</a>
+        <a href="bundles.html">Bundles</a>
+        <a href="compatibility.html">Compatibility</a>
+      </div>
+      <div>
+        <h4>Standards</h4>
+        <a href="audit.html">The Audit</a>
+        <a href="dme-standards.html">DME Standards</a>
+        <a href="cleaning.html">Cleaning</a>
+        <a href="compliance.html">Compliance</a>
+      </div>
+      <div>
+        <h4>Business</h4>
+        <a href="partners.html">Partners</a>
+        <a href="brands.html">Brands</a>
+        <a href="authorized-dealer.html">Verification Layer</a>
+        <a href="affiliate-disclosure.html">Affiliate Disclosure</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="support.html">Support</a>
+        <a href="faq.html">FAQ</a>
+        <a href="warranty.html">Warranty</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cartDrawer" class="cart-drawer"></div>
+  <script src="config.example.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

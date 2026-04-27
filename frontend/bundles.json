@@ -1,0 +1,16 @@
+{
+  "therapeutic_starter_kit": {
+    "name": "Therapeutic Starter Kit",
+    "description": "Everything you need for smooth, effortless sessions. Includes a premium filtration device and precision power supply.",
+    "discount": 15,
+    "products": ["WP974", "V1218D"],
+    "active": true
+  },
+  "premium_extraction_bundle": {
+    "name": "Premium Extraction Bundle",
+    "description": "High-performance extraction system with lab-tested durability. Perfect for rich, flavorful sessions.",
+    "discount": 20,
+    "products": ["WP976", "WP954"],
+    "active": true
+  }
+}
